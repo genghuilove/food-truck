@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model TruckModel {
+  id             String   @id @default(uuid())
+  name           String
+  slug           String   @unique
+  interiorLength Decimal  @map("interior_length")
+  interiorWidth  Decimal  @map("interior_width")
+  interiorHeight Decimal  @map("interior_height")
+  basePrice      Int      @map("base_price")
+  modelUrl       String   @map("model_url")
+  thumbnailUrl   String?  @map("thumbnail_url")
+  isActive       Boolean  @default(true) @map("is_active")
+  sortOrder      Int      @default(0) @map("sort_order")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  configurations Configuration[]
+
+  @@map("truck_models")
+}
+
+model EquipmentCategory {
+  id        String      @id @default(uuid())
+  name      String      @unique
+  icon      String?
+  sortOrder Int         @default(0) @map("sort_order")
+  equipments Equipment[]
+
+  @@map("equipment_categories")
+}
+
+model Equipment {
+  id             String            @id @default(uuid())
+  categoryId     String            @map("category_id")
+  category       EquipmentCategory @relation(fields: [categoryId], references: [id])
+  name           String            @unique
+  brand          String?
+  modelNumber    String?           @map("model_number")
+  icon           String?
+  price          Int
+  width          Decimal
+  depth          Decimal
+  height         Decimal
+  safetyGapLeft  Decimal           @default(5) @map("safety_gap_left")
+  safetyGapRight Decimal           @default(5) @map("safety_gap_right")
+  safetyGapBack  Decimal           @default(5) @map("safety_gap_back")
+  tags           String            @default("[]")
+  noAdjacentTags String            @default("[]") @map("no_adjacent_tags")
+  snapToWall     Boolean           @default(false) @map("snap_to_wall")
+  maxCount       Int?              @map("max_count")
+  modelUrl       String            @map("model_url")
+  thumbnailUrl   String?           @map("thumbnail_url")
+  description    String?
+  specs          String?
+  isActive       Boolean           @default(true) @map("is_active")
+  sortOrder      Int               @default(0) @map("sort_order")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  configurationItems ConfigurationItem[]
+
+  @@map("equipments")
+}
+
+model BodyColor {
+  id        String   @id @default(uuid())
+  name      String
+  hexCode   String   @unique @map("hex_code")
+  price     Int
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
+
+  configurations Configuration[]
+
+  @@map("body_colors")
+}
+
+model Configuration {
+  id            String   @id @default(uuid())
+  sessionId     String   @map("session_id")
+  truckModelId  String   @map("truck_model_id")
+  truckModel    TruckModel @relation(fields: [truckModelId], references: [id])
+  colorId       String   @map("color_id")
+  color         BodyColor  @relation(fields: [colorId], references: [id])
+  totalPrice    Int      @map("total_price")
+  status        String   @default("draft")
+  customerName  String?  @map("customer_name")
+  customerPhone String?  @map("customer_phone")
+  customerEmail String?  @map("customer_email")
+  notes         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  items ConfigurationItem[]
+
+  @@map("configurations")
+}
+
+model ConfigurationItem {
+  id              String   @id @default(uuid())
+  configurationId String   @map("configuration_id")
+  configuration   Configuration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+  equipmentId     String   @map("equipment_id")
+  equipment       Equipment @relation(fields: [equipmentId], references: [id])
+  positionX       Decimal  @map("position_x")
+  positionZ       Decimal  @map("position_z")
+  rotationY       Decimal  @default(0) @map("rotation_y")
+  priceAtTime     Int      @map("price_at_time")
+
+  @@map("configuration_items")
+}
+
+model AdminUser {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("admin")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("admin_users")
+}
